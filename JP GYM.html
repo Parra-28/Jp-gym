@@ -1,0 +1,2253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>JP GYM — Training & Data Lab</title>
+
+    <!-- PWA & Add to Home Screen Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="JP GYM">
+    <meta name="theme-color" content="#090A0E">
+
+    <!-- Inline SVG Favicon & Apple Touch Icon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23090A0E'/%3E%3Crect x='5' y='5' width='118' height='118' rx='23' fill='none' stroke='%23262D3D' stroke-width='4'/%3E%3Cpath d='M48 30v46c0 13-9 20-21 20-6 0-11-2-15-5l6-11c2.5 1.8 5 2.8 8 2.8 5 0 7.5-2.8 7.5-8.5V30h14.5z' fill='%23F8FAFC'/%3E%3Cpath d='M64 30h27c15 0 25 8.5 25 22.5S106 75 91 75H78.5v21H64V30zm14.5 32.5h11.5c7 0 11-3.2 11-9.5s-4-9.5-11-9.5H78.5v19z' fill='%233B82F6'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23090A0E'/%3E%3Cpath d='M68 44v62c0 18-12 28-29 28-8 0-15-2.5-20-6.5l8-15c3.5 2.5 7 4 11 4 7 0 10.5-4 10.5-11.5V44H68z' fill='%23F8FAFC'/%3E%3Cpath d='M90 44h37c21 0 35 12 35 31.5S148 107 127 107h-17v29H90V44zm20 45h16c9.5 0 15.5-4.5 15.5-13S135.5 63 126 63h-16v26z' fill='%233B82F6'/%3E%3C/svg%3E">
+
+    <style>
+        /* =========================================================
+           1. DESIGN TOKENS & RESET (100% OFFLINE VANILLA CSS)
+           ========================================================= */
+        :root {
+            --bg-obsidian: #090A0E;
+            --bg-card: #13161E;
+            --bg-card-2: #1B202C;
+            --border-subtle: #262D3D;
+            --text-primary: #F8FAFC;
+            --text-muted: #94A3B8;
+            --text-dim: #64748B;
+            --blue-600: #2563EB;
+            --blue-500: #3B82F6;
+            --blue-400: #38BDF8;
+            --green-500: #10B981;
+            --green-bg: rgba(16, 185, 129, 0.14);
+            --amber-500: #F59E0B;
+            --amber-bg: rgba(245, 158, 11, 0.14);
+            --red-500: #EF4444;
+            --red-bg: rgba(239, 68, 68, 0.14);
+            --radius-xl: 18px;
+            --radius-lg: 14px;
+            --radius-md: 10px;
+            --radius-sm: 8px;
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            background-color: var(--bg-obsidian);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-size: 15px;
+            line-height: 1.4;
+            min-height: 100vh;
+            overflow-x: hidden;
+            overscroll-behavior-y: none;
+        }
+
+        button, input, select {
+            font-family: inherit;
+            color: inherit;
+            outline: none;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        .tabular {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* =========================================================
+           2. SPLASH SCREEN
+           ========================================================= */
+        #splash {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background: var(--bg-obsidian);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+        #splash.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .splash-logo-box {
+            width: 82px;
+            height: 82px;
+            border-radius: 22px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 12px 40px rgba(37, 99, 235, 0.22);
+        }
+        .splash-title {
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 0.16em;
+            color: var(--text-primary);
+            text-align: center;
+        }
+        .splash-sub {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.24em;
+            color: var(--blue-400);
+            text-transform: uppercase;
+            text-align: center;
+            margin-top: 4px;
+        }
+        .splash-greet {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+        .splash-greet strong {
+            color: var(--text-primary);
+        }
+
+        /* =========================================================
+           3. LAYOUT & CARDS
+           ========================================================= */
+        .app-shell {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 14px 14px calc(92px + var(--safe-bottom));
+        }
+
+        .stack-lg { display: flex; flex-direction: column; gap: 16px; }
+        .stack-md { display: flex; flex-direction: column; gap: 12px; }
+        .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+        .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .row-center { display: flex; align-items: center; gap: 8px; }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 16px;
+        }
+
+        .card-hero {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(155deg, #151B28 0%, var(--bg-card) 65%);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        .section-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .card-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Badges & Pills */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 4px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .badge-blue { background: rgba(59, 130, 246, 0.14); color: var(--blue-400); border: 1px solid rgba(59, 130, 246, 0.28); }
+        .badge-green { background: var(--green-bg); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .badge-amber { background: var(--amber-bg); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); }
+        .badge-muted { background: var(--bg-card-2); color: var(--text-muted); border: 1px solid var(--border-subtle); }
+
+        /* Buttons */
+        .btn-primary {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(180deg, var(--blue-500), var(--blue-600));
+            color: #FFFFFF;
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.32);
+        }
+        .btn-secondary {
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            background: var(--bg-card-2);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-danger {
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            background: var(--red-bg);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #F87171;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+        /* =========================================================
+           4. HOME DASHBOARD (WEEKLY GOAL & HEATMAP)
+           ========================================================= */
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-obsidian);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--blue-600), var(--blue-400));
+            border-radius: 999px;
+            transition: width 0.4s ease;
+        }
+
+        .stat-mini {
+            background: var(--bg-card-2);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 10px 8px;
+            text-align: center;
+        }
+        .stat-mini-val {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+        .stat-mini-lbl {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .heatmap-scroll {
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+        .heatmap-grid {
+            display: grid;
+            grid-auto-flow: column;
+            grid-template-rows: repeat(7, 1fr);
+            gap: 4px;
+            width: max-content;
+            margin: 0 auto;
+        }
+        .hm-cell {
+            width: 15px;
+            height: 15px;
+            border-radius: 4px;
+            background: var(--bg-card-2);
+            border: 1px solid rgba(38, 45, 61, 0.7);
+        }
+        .hm-cell.lvl-1 { background: rgba(37, 99, 235, 0.42); border-color: rgba(59, 130, 246, 0.5); }
+        .hm-cell.lvl-2 { background: var(--blue-500); border-color: var(--blue-500); }
+        .hm-cell.lvl-3 { background: var(--blue-400); border-color: var(--blue-400); }
+        .hm-caption {
+            font-size: 11px;
+            color: var(--text-muted);
+            background: var(--bg-card-2);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 8px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* =========================================================
+           5. ENTRENAR — ACTIVE WORKOUT & ONE-TAP [3 | 4] CONTROL
+           ========================================================= */
+        .sticky-bar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            margin: -14px -14px 4px;
+            padding: 12px 14px;
+            background: rgba(9, 10, 14, 0.94);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .ex-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .ex-card.skipped {
+            opacity: 0.48;
+        }
+
+        /* PROMINENT ONE-TAP [ 3 | 4 ] SETS PILL + ± */
+        .sets-control-wrap {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .pill-34 {
+            display: inline-flex;
+            background: var(--bg-obsidian);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 2px;
+        }
+        .pill-34 button {
+            min-width: 30px;
+            height: 28px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+        .pill-34 button.active {
+            background: var(--blue-600);
+            color: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+        }
+        .mini-pm {
+            width: 26px;
+            height: 28px;
+            border-radius: 8px;
+            background: var(--bg-card-2);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .mini-pm:hover { color: var(--text-primary); }
+
+        .ghost-line {
+            background: rgba(9, 10, 14, 0.72);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 7px 10px;
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        /* Set Rows */
+        .set-header-row, .set-row {
+            display: grid;
+            grid-template-columns: 24px 1fr 1fr 42px;
+            gap: 6px;
+            align-items: center;
+        }
+        .set-header-row {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            text-align: center;
+            padding: 0 4px;
+        }
+        .set-row {
+            background: var(--bg-card-2);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 6px;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+        .set-row.done {
+            background: rgba(37, 99, 235, 0.15);
+            border-color: rgba(59, 130, 246, 0.55);
+        }
+        .set-num {
+            font-size: 12px;
+            font-weight: 800;
+            text-align: center;
+            color: var(--text-muted);
+        }
+        .set-row.done .set-num { color: var(--blue-400); }
+
+        .stepper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+        }
+        .step-btn {
+            width: 28px;
+            height: 36px;
+            border-radius: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-size: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .step-input {
+            width: 48px;
+            height: 36px;
+            background: var(--bg-obsidian);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .step-input:focus {
+            border-color: var(--blue-500);
+        }
+        .check-btn {
+            width: 40px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            font-size: 16px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .set-row.done .check-btn {
+            background: var(--blue-600);
+            border-color: var(--blue-500);
+            color: #FFFFFF;
+            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.4);
+        }
+
+        /* Finish Card inside Entrenar */
+        .energy-btn {
+            padding: 10px 6px;
+            border-radius: var(--radius-md);
+            background: var(--bg-card-2);
+            border: 1px solid var(--border-subtle);
+            text-align: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+        .energy-btn.active {
+            background: rgba(37, 99, 235, 0.2);
+            border-color: var(--blue-500);
+            color: var(--text-primary);
+        }
+
+        .text-input, .select-input {
+            width: 100%;
+            background: var(--bg-card-2);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+        .text-input:focus, .select-input:focus {
+            border-color: var(--blue-500);
+        }
+
+        /* =========================================================
+           6. FLOATING REST TIMER & BOTTOM NAV
+           ========================================================= */
+        #rest-bar {
+            position: fixed;
+            left: 12px;
+            right: 12px;
+            bottom: calc(74px + var(--safe-bottom));
+            max-width: 456px;
+            margin: 0 auto;
+            z-index: 50;
+            background: rgba(19, 22, 30, 0.96);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            border-radius: var(--radius-lg);
+            padding: 10px 12px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        @keyframes pulseBlue {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+            50% { box-shadow: 0 0 24px 4px rgba(56, 189, 248, 0.6); }
+        }
+        .timer-done-flash { animation: pulseBlue 0.55s ease-in-out 3; }
+
+        .rest-chip {
+            padding: 5px 8px;
+            border-radius: 7px;
+            background: var(--bg-card-2);
+            border: 1px solid var(--border-subtle);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+        .rest-chip:hover { color: var(--text-primary); }
+
+        .bottom-nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 45;
+            background: rgba(9, 10, 14, 0.96);
+            backdrop-filter: blur(14px);
+            border-top: 1px solid var(--border-subtle);
+            padding-bottom: var(--safe-bottom);
+        }
+        .bottom-nav-inner {
+            max-width: 480px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            height: 62px;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: var(--text-muted);
+            font-size: 10px;
+            font-weight: 700;
+            position: relative;
+        }
+        .nav-item.active {
+            color: var(--blue-400);
+        }
+        .nav-dot {
+            position: absolute;
+            top: 9px;
+            right: 26%;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--blue-500);
+        }
+
+        /* =========================================================
+           7. ANALYTICS SEGMENTS & CHARTS
+           ========================================================= */
+        .seg-control {
+            display: grid;
+            background: var(--bg-obsidian);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 3px;
+            gap: 3px;
+        }
+        .seg-btn {
+            padding: 7px 6px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+        .seg-btn.active {
+            background: var(--blue-600);
+            color: #FFFFFF;
+        }
+
+        .chart-box {
+            width: 100%;
+            min-height: 185px;
+            background: rgba(9, 10, 14, 0.65);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* =========================================================
+           8. MODALS & TOAST
+           ========================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.82);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-box {
+            width: 100%;
+            max-width: 420px;
+            max-height: 88vh;
+            overflow-y: auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 18px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+        }
+
+        #toast {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 200;
+            background: var(--bg-card-2);
+            border: 1px solid rgba(59, 130, 246, 0.55);
+            color: var(--text-primary);
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+            white-space: nowrap;
+        }
+
+        details summary { list-style: none; cursor: pointer; }
+        details summary::-webkit-details-marker { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- =========================================================
+         SPLASH SCREEN
+         ========================================================= -->
+    <div id="splash" onclick="hideSplash()">
+        <div class="splash-logo-box">
+            <svg width="52" height="52" viewBox="0 0 128 128" fill="none">
+                <path d="M48 26v48c0 14-9 22-22 22-6 0-11-2-15-5l6-12c2.5 2 5 3 8 3 5.5 0 8-3 8-9V26h15z" fill="#F8FAFC"/>
+                <path d="M64 26h28c16 0 27 9 27 24S108 74 92 74H79v22H64V26zm15 34h12.5c7.5 0 12-3.5 12-10s-4.5-10-12-10H79v20z" fill="#3B82F6"/>
+            </svg>
+        </div>
+        <div>
+            <div class="splash-title">JP GYM</div>
+            <div class="splash-sub">Training &amp; Data Lab</div>
+        </div>
+        <div class="splash-greet">Qué más, <strong>Parra</strong></div>
+    </div>
+
+    <!-- =========================================================
+         MAIN SHELL
+         ========================================================= -->
+    <main class="app-shell">
+
+        <!-- =====================================================
+             TAB 1: INICIO (HOME DASHBOARD)
+             ===================================================== -->
+        <section id="tab-home" class="stack-lg">
+            <!-- Header -->
+            <div class="row-between">
+                <div class="row-center">
+                    <div style="width:40px;height:40px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:center;">
+                        <svg width="24" height="24" viewBox="0 0 128 128" fill="none">
+                            <path d="M48 26v48c0 14-9 22-22 22-6 0-11-2-15-5l6-12c2.5 2 5 3 8 3 5.5 0 8-3 8-9V26h15z" fill="#F8FAFC"/>
+                            <path d="M64 26h28c16 0 27 9 27 24S108 74 92 74H79v22H64V26zm15 34h12.5c7.5 0 12-3.5 12-10s-4.5-10-12-10H79v20z" fill="#3B82F6"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="section-title" style="font-size:18px;">Qué más, Parra</h1>
+                        <p id="home-date" class="section-sub" style="text-transform:capitalize;">--</p>
+                    </div>
+                </div>
+                <span class="badge badge-blue">JP GYM</span>
+            </div>
+
+            <!-- Siguiente Sesión Sugerida -->
+            <div class="card card-hero stack-md">
+                <div>
+                    <span class="badge badge-blue">Siguiente Sesión Sugerida</span>
+                    <h2 id="sug-title" style="font-size:21px;font-weight:900;margin-top:8px;">Sesión A · Pecho y Espalda</h2>
+                    <p id="sug-sub" class="card-sub" style="margin-top:4px;">Press inclinado · Aperturas · Jalón (4s) · Polea media</p>
+                </div>
+                <button class="btn-primary" onclick="startSuggested()">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    Iniciar Sesión Sugerida
+                </button>
+                <div class="grid-2">
+                    <button class="btn-secondary" onclick="startWorkout('A')">Sesión A (Pecho/Esp)</button>
+                    <button class="btn-secondary" onclick="startWorkout('B')">Sesión B (Hombro/Brz)</button>
+                </div>
+            </div>
+
+            <!-- Meta Semanal & Stats -->
+            <div class="card stack-md">
+                <div class="row-between">
+                    <div>
+                        <div class="card-title">Meta Semanal</div>
+                        <div id="weekly-text" class="card-sub tabular">0 / 4 entrenos esta semana</div>
+                    </div>
+                    <span id="weekly-pct-badge" class="badge badge-blue tabular">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div id="weekly-bar" class="progress-fill" style="width:0%;"></div>
+                </div>
+                <div class="grid-3">
+                    <div class="stat-mini">
+                        <div id="stat-streak" class="stat-mini-val tabular">0 sem</div>
+                        <div class="stat-mini-lbl">Racha activa</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div id="stat-total-sessions" class="stat-mini-val tabular">0</div>
+                        <div class="stat-mini-lbl">Sesiones totales</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div id="stat-last-vol" class="stat-mini-val tabular">--</div>
+                        <div class="stat-mini-lbl">Último volumen</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 12-Week Consistency Heatmap -->
+            <div class="card stack-sm">
+                <div class="row-between">
+                    <div>
+                        <div class="card-title">Mapa de Constancia</div>
+                        <div class="card-sub">Últimas 12 semanas</div>
+                    </div>
+                    <div class="row-center" style="gap:4px;font-size:10px;color:var(--text-muted);">
+                        <span>Menos</span>
+                        <span class="hm-cell" style="width:10px;height:10px;"></span>
+                        <span class="hm-cell lvl-1" style="width:10px;height:10px;"></span>
+                        <span class="hm-cell lvl-2" style="width:10px;height:10px;"></span>
+                        <span class="hm-cell lvl-3" style="width:10px;height:10px;"></span>
+                        <span>Más</span>
+                    </div>
+                </div>
+                <div class="heatmap-scroll">
+                    <div id="heatmap-grid" class="heatmap-grid"></div>
+                </div>
+                <div id="hm-caption" class="hm-caption">
+                    <span>Toca un cuadro para ver el detalle</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             TAB 2: ENTRENAR (ZERO-FRICTION LOGGER)
+             ===================================================== -->
+        <section id="tab-train" class="hidden stack-md">
+            <!-- Selector cuando no hay sesión activa -->
+            <div id="train-picker" class="stack-md">
+                <div>
+                    <h2 class="section-title">Entrenar</h2>
+                    <p class="section-sub">Cambia entre 3 y 4 series en 1 toque. Solo se guardan las series con ✓.</p>
+                </div>
+
+                <button class="card stack-sm" style="text-align:left;" onclick="startWorkout('A')">
+                    <div class="row-between">
+                        <span class="badge badge-blue">Sesión A</span>
+                        <span id="pick-last-a" class="card-sub tabular">Sin registros</span>
+                    </div>
+                    <div style="font-size:17px;font-weight:800;">Pecho y Espalda</div>
+                    <div class="card-sub">Press inclinado · Aperturas · Jalón al pecho (4s) · Polea media</div>
+                </button>
+
+                <button class="card stack-sm" style="text-align:left;" onclick="startWorkout('B')">
+                    <div class="row-between">
+                        <span class="badge badge-blue">Sesión B</span>
+                        <span id="pick-last-b" class="card-sub tabular">Sin registros</span>
+                    </div>
+                    <div style="font-size:17px;font-weight:800;">Hombro y Brazos</div>
+                    <div class="card-sub">Press militar · Tríceps alta y baja · Predicador · Martillo · Laterales · Posterior</div>
+                </button>
+            </div>
+
+            <!-- Sesión Activa -->
+            <div id="train-active" class="hidden stack-md">
+                <div class="sticky-bar">
+                    <div style="min-width:0;">
+                        <div class="row-center" style="gap:6px;font-size:11px;font-weight:700;">
+                            <span id="act-badge" style="color:var(--blue-400);">SESIÓN A</span>
+                            <span style="color:var(--text-dim);">•</span>
+                            <span id="act-clock" class="tabular">00:00</span>
+                            <span style="color:var(--text-dim);">•</span>
+                            <span id="act-done-count" class="tabular" style="color:var(--text-muted);">0/0 ✓</span>
+                        </div>
+                        <div id="act-title" style="font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Pecho y Espalda</div>
+                    </div>
+                    <button class="btn-danger" style="padding:7px 10px;font-size:11px;" onclick="askCancelWorkout()">Cancelar</button>
+                </div>
+
+                <!-- Lista de Ejercicios -->
+                <div id="act-exercises" class="stack-md"></div>
+
+                <!-- Botón Opcional -->
+                <button class="btn-secondary" style="width:100%;border-style:dashed;padding:12px;" onclick="openOptionalModal()">
+                    + Agregar ejercicio opcional
+                </button>
+
+                <!-- Sección Finalizar Entreno -->
+                <div class="card stack-md" style="margin-top:4px;">
+                    <div>
+                        <div class="card-title">Cerrar Entrenamiento</div>
+                        <div class="card-sub">¿Cómo estuvo tu energía hoy?</div>
+                    </div>
+                    <div class="grid-3">
+                        <button id="en-100" class="energy-btn" onclick="setEnergy('Al 100')">⚡ Al 100</button>
+                        <button id="en-norm" class="energy-btn active" onclick="setEnergy('Normal')">🔋 Normal</button>
+                        <button id="en-low" class="energy-btn" onclick="setEnergy('Fundido')">🪫 Fundido</button>
+                    </div>
+                    <input id="act-note" type="text" class="text-input" placeholder="Nota rápida (ej. dormí bien, codo firme, subí rep en polea baja...)">
+                    <button class="btn-primary" onclick="finishWorkout()">
+                        Finalizar Entreno
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             TAB 3: ANALÍTICA (DATA SCIENCE, INLINE SVG)
+             ===================================================== -->
+        <section id="tab-analytics" class="hidden stack-lg">
+            <div>
+                <h2 class="section-title">Analítica</h2>
+                <p class="section-sub">Curvas de fuerza, doble progresión y volumen real (solo series ✓).</p>
+            </div>
+
+            <!-- 1. Exercise Progress Chart -->
+            <div class="card stack-md">
+                <div class="row-between">
+                    <div class="card-title">Progreso por Ejercicio</div>
+                    <span id="an-trend-badge" class="badge badge-muted">Sin datos</span>
+                </div>
+
+                <select id="an-ex-select" class="select-input" onchange="renderProgressChart()"></select>
+
+                <div class="seg-control" style="grid-template-columns:repeat(3,1fr);">
+                    <button id="m-e1rm" class="seg-btn active" onclick="setChartMetric('e1rm')">e1RM (Epley)</button>
+                    <button id="m-weight" class="seg-btn" onclick="setChartMetric('weight')">Peso Máx (kg)</button>
+                    <button id="m-reps1" class="seg-btn" onclick="setChartMetric('reps1')">Reps Serie 1</button>
+                </div>
+
+                <div id="an-svg-chart" class="chart-box"></div>
+
+                <div class="grid-3">
+                    <div class="stat-mini">
+                        <div id="an-best-e1rm" class="stat-mini-val tabular">--</div>
+                        <div class="stat-mini-lbl">Mejor e1RM</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div id="an-best-w" class="stat-mini-val tabular">--</div>
+                        <div class="stat-mini-lbl">Peso Máx</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div id="an-fatigue" class="stat-mini-val tabular" style="color:var(--blue-400);">--</div>
+                        <div class="stat-mini-lbl">Fatiga (Últ/1ra)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Semáforo de Doble Progresión -->
+            <div class="card stack-sm">
+                <div>
+                    <div class="card-title">Semáforo de Doble Progresión</div>
+                    <div class="card-sub">Evalúa tus series completadas (3 o 4) y mejor e1RM</div>
+                </div>
+                <div id="an-traffic-list" class="stack-sm"></div>
+            </div>
+
+            <!-- 3. Weekly Effective Sets by Muscle (SVG Horizontal Bar Chart) -->
+            <div class="card stack-md">
+                <div class="row-between" style="flex-wrap:wrap;">
+                    <div>
+                        <div class="card-title">Series Semanales por Músculo</div>
+                        <div class="card-sub">Últimos 7 días · solo series ✓</div>
+                    </div>
+                    <div class="seg-control" style="grid-template-columns:1fr 1fr;">
+                        <button id="vol-dir" class="seg-btn active" onclick="setVolMode('direct')">Directas</button>
+                        <button id="vol-eff" class="seg-btn" onclick="setVolMode('effective')">+0.5x Indir.</button>
+                    </div>
+                </div>
+                <div id="an-vol-svg" style="width:100%;"></div>
+            </div>
+
+            <!-- 4. Energía vs Rendimiento -->
+            <div class="card stack-sm">
+                <div>
+                    <div class="card-title">Energía vs. Rendimiento</div>
+                    <div class="card-sub">Promedio de mejor e1RM y series completadas por estado</div>
+                </div>
+                <div id="an-energy-grid" class="grid-3"></div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             TAB 4: DATOS (PYTHON / PORTFOLIO READY)
+             ===================================================== -->
+        <section id="tab-data" class="hidden stack-lg">
+            <div>
+                <h2 class="section-title">Datos e Historial</h2>
+                <p class="section-sub">Exporta en CSV limpio para Pandas o respalda tu base local.</p>
+            </div>
+
+            <div class="card stack-sm">
+                <button class="btn-primary" onclick="exportCSV()">
+                    Exportar CSV (Pandas)
+                </button>
+                <div class="grid-2">
+                    <button class="btn-secondary" onclick="exportJSON()">Respaldo JSON</button>
+                    <label class="btn-secondary" style="cursor:pointer;">
+                        Importar JSON
+                        <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+                    </label>
+                </div>
+                <div class="grid-2" style="padding-top:6px;border-top:1px solid var(--border-subtle);">
+                    <button class="btn-secondary" style="color:var(--blue-400);border-color:rgba(59,130,246,0.35);" onclick="loadDemoData()">
+                        Cargar ejemplo (4 sem)
+                    </button>
+                    <button class="btn-danger" onclick="askClearAll()">
+                        Borrar todos los datos
+                    </button>
+                </div>
+            </div>
+
+            <div class="stack-sm">
+                <div class="row-between" style="padding:0 4px;">
+                    <span class="card-sub" style="font-weight:700;text-transform:uppercase;">Historial de Sesiones</span>
+                    <span id="hist-count" class="badge badge-muted tabular">0</span>
+                </div>
+                <div id="hist-list" class="stack-sm"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =========================================================
+         FLOATING REST TIMER
+         ========================================================= -->
+    <div id="rest-bar" class="hidden">
+        <div class="progress-track" style="height:4px;">
+            <div id="rest-fill" class="progress-fill" style="width:100%;"></div>
+        </div>
+        <div class="row-between">
+            <div class="row-center" style="gap:10px;">
+                <span id="rest-time" class="tabular" style="font-size:20px;font-weight:900;">02:00</span>
+                <div class="row-center" style="gap:4px;">
+                    <button class="rest-chip" onclick="startRest(90)">1:30</button>
+                    <button class="rest-chip" onclick="startRest(120)">2:00</button>
+                    <button class="rest-chip" onclick="addRest(30)">+30s</button>
+                </div>
+            </div>
+            <div class="row-center" style="gap:6px;">
+                <button id="rest-mute-btn" class="rest-chip" onclick="toggleMute()" title="Silenciar">🔊</button>
+                <button class="rest-chip" style="color:#F87171;border-color:rgba(239,68,68,0.3);" onclick="stopRest()">Saltar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         BOTTOM NAVIGATION BAR (4 TABS)
+         ========================================================= -->
+    <nav class="bottom-nav">
+        <div class="bottom-nav-inner">
+            <button id="nav-home" class="nav-item active" onclick="switchTab('home')">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
+                <span>Inicio</span>
+            </button>
+            <button id="nav-train" class="nav-item" onclick="switchTab('train')">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+                <span>Entrenar</span>
+                <span id="nav-dot" class="nav-dot hidden"></span>
+            </button>
+            <button id="nav-analytics" class="nav-item" onclick="switchTab('analytics')">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M7 16v-5m5 5V7m5 9v-3"/></svg>
+                <span>Analítica</span>
+            </button>
+            <button id="nav-data" class="nav-item" onclick="switchTab('data')">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7c0 1.66 3.58 3 8 3s8-1.34 8-3-3.58-3-8-3-8 1.34-8 3zm0 5c0 1.66 3.58 3 8 3s8-1.34 8-3m-16 5c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>
+                <span>Datos</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- =========================================================
+         MODALS (OPTIONAL EXERCISES, SUMMARY, CONFIRM)
+         ========================================================= -->
+    <!-- Optional Exercises Modal -->
+    <div id="opt-modal" class="modal-backdrop hidden">
+        <div class="modal-box stack-md">
+            <div class="row-between">
+                <div class="card-title">Agregar Ejercicio Opcional</div>
+                <button style="color:var(--text-muted);font-size:18px;" onclick="closeOptionalModal()">✕</button>
+            </div>
+            <div id="opt-list" class="stack-sm"></div>
+        </div>
+    </div>
+
+    <!-- Post-Workout Summary Modal -->
+    <div id="sum-modal" class="modal-backdrop hidden">
+        <div class="modal-box stack-md">
+            <div class="row-between" style="border-bottom:1px solid var(--border-subtle);padding-bottom:10px;">
+                <span class="badge badge-blue">JP GYM · RESUMEN</span>
+                <span id="sum-date" class="card-sub">--</span>
+            </div>
+            <div>
+                <div id="sum-title" style="font-size:19px;font-weight:900;">Sesión Completada</div>
+                <div id="sum-energy" class="card-sub" style="margin-top:2px;">Energía: Normal</div>
+            </div>
+            <div class="grid-3">
+                <div class="stat-mini">
+                    <div id="sum-dur" class="stat-mini-val tabular">0m</div>
+                    <div class="stat-mini-lbl">Duración</div>
+                </div>
+                <div class="stat-mini">
+                    <div id="sum-sets" class="stat-mini-val tabular">0</div>
+                    <div class="stat-mini-lbl">Series ✓</div>
+                </div>
+                <div class="stat-mini">
+                    <div id="sum-kg" class="stat-mini-val tabular" style="color:var(--blue-400);">0</div>
+                    <div class="stat-mini-lbl">Kg movidos</div>
+                </div>
+            </div>
+            <div id="sum-prs-box" class="hidden" style="background:var(--green-bg);border:1px solid rgba(16,185,129,0.3);border-radius:12px;padding:12px;">
+                <div style="font-size:11px;font-weight:800;color:#34D399;margin-bottom:6px;">🏆 NUEVOS RÉCORDS (PR)</div>
+                <div id="sum-prs-list" class="stack-sm" style="font-size:12px;color:#ECFDF5;gap:4px;"></div>
+            </div>
+            <button class="btn-primary" onclick="closeSummary()">Volver al Inicio</button>
+        </div>
+    </div>
+
+    <!-- Generic Confirm Modal (NO alert/confirm) -->
+    <div id="cfm-modal" class="modal-backdrop hidden">
+        <div class="modal-box stack-md" style="max-width:340px;">
+            <div id="cfm-title" class="card-title">¿Confirmar?</div>
+            <div id="cfm-msg" class="card-sub" style="font-size:13px;"></div>
+            <div class="row-between" style="justify-content:flex-end;gap:8px;">
+                <button class="btn-secondary" onclick="closeConfirm()">Cancelar</button>
+                <button id="cfm-ok" class="btn-danger">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden">Listo</div>
+
+    <!-- =========================================================
+         VANILLA JAVASCRIPT ENGINE
+         ========================================================= -->
+    <script>
+        const STORAGE_KEY = 'jpgym_v2_data';
+        const DRAFT_KEY   = 'jpgym_v2_draft';
+
+        // Routine Definitions (Exact Arnold Split for Parra)
+        const ROUTINES = {
+            A: {
+                id: 'A',
+                short: 'Sesión A',
+                name: 'Pecho y Espalda',
+                subtitle: 'Press inclinado · Aperturas · Jalón (4s) · Polea media',
+                exercises: [
+                    { id: 'press_inclinado', name: 'Press inclinado (mancuernas/máquina)', primary: 'Pecho', secondary: [{ m: 'Tríceps', w: 0.5 }], sets: 3, repMin: 8, repMax: 12, initW: 25, initR: 10 },
+                    { id: 'aperturas', name: 'Aperturas (pec deck o polea)', primary: 'Pecho', secondary: [], sets: 3, repMin: 10, repMax: 15, initW: 35, initR: 12 },
+                    { id: 'jalon_pecho', name: 'Jalón al pecho', primary: 'Dorsales', secondary: [{ m: 'Bíceps', w: 0.5 }], sets: 4, repMin: 8, repMax: 12, initW: 50, initR: 10 },
+                    { id: 'polea_media', name: 'Polea media sentado', primary: 'Espalda Media', secondary: [{ m: 'Dorsales', w: 0.5 }, { m: 'Bíceps', w: 0.5 }], sets: 3, repMin: 8, repMax: 12, initW: 45, initR: 10 }
+                ],
+                optionals: [
+                    { id: 'press_plano', name: 'Press plano en máquina o fondos', primary: 'Pecho', secondary: [{ m: 'Tríceps', w: 0.5 }], sets: 3, repMin: 8, repMax: 12, initW: 40, initR: 10 },
+                    { id: 'pullover', name: 'Pullover en polea alta', primary: 'Dorsales', secondary: [], sets: 3, repMin: 10, repMax: 15, initW: 25, initR: 12 },
+                    { id: 'prensa_bulgara', name: 'Prensa / Búlgara', primary: 'Pierna', secondary: [], sets: 3, repMin: 8, repMax: 12, initW: 100, initR: 10 }
+                ]
+            },
+            B: {
+                id: 'B',
+                short: 'Sesión B',
+                name: 'Hombro y Brazos',
+                subtitle: 'Press militar · Tríceps alta/baja · Predicador · Martillo · Hombro',
+                exercises: [
+                    { id: 'press_militar', name: 'Press militar', primary: 'Hombro frontal', secondary: [{ m: 'Tríceps', w: 0.5 }], sets: 3, repMin: 8, repMax: 12, initW: 30, initR: 9, skippable: true },
+                    { id: 'triceps_alta', name: 'Tríceps polea alta (agarre V / unilateral)', primary: 'Tríceps', secondary: [], sets: 3, repMin: 10, repMax: 15, initW: 25, initR: 12 },
+                    { id: 'triceps_baja', name: 'Tríceps polea baja cuerda (sobre cabeza)', primary: 'Tríceps', secondary: [], sets: 3, repMin: 10, repMax: 15, initW: 20, initR: 9, swappable: true },
+                    { id: 'predicador', name: 'Bíceps máquina predicador', primary: 'Bíceps', secondary: [], sets: 3, repMin: 8, repMax: 12, initW: 20, initR: 10 },
+                    { id: 'martillo', name: 'Curl martillo', primary: 'Bíceps', secondary: [], sets: 3, repMin: 10, repMax: 14, initW: 12.5, initR: 11 },
+                    { id: 'laterales', name: 'Elevaciones laterales', primary: 'Hombro Lat.', secondary: [], sets: 3, repMin: 12, repMax: 16, initW: 10, initR: 13 },
+                    { id: 'posterior', name: 'Hombro posterior en pec deck', primary: 'Hombro Post.', secondary: [], sets: 3, repMin: 12, repMax: 16, initW: 30, initR: 13 }
+                ],
+                optionals: [
+                    { id: 'curl_bayesiano', name: 'Curl inclinado / bayesiano', primary: 'Bíceps', secondary: [], sets: 3, repMin: 10, repMax: 14, initW: 10, initR: 11 },
+                    { id: 'core_abs', name: 'Core / Abdominales', primary: 'Core', secondary: [], sets: 3, repMin: 12, repMax: 20, initW: 15, initR: 15 }
+                ]
+            }
+        };
+
+        const MUSCLE_TARGETS = [
+            { muscle: 'Pecho', min: 12, max: 18 },
+            { muscle: 'Dorsales', min: 8, max: 12 },
+            { muscle: 'Espalda Media', min: 6, max: 10 },
+            { muscle: 'Hombro Lat.', min: 6, max: 10 },
+            { muscle: 'Hombro Post.', min: 6, max: 10 },
+            { muscle: 'Tríceps', min: 12, max: 18 },
+            { muscle: 'Bíceps', min: 12, max: 18 }
+        ];
+
+        // Global State
+        let workouts = [];
+        let activeWorkout = null;
+        let activeClockTimer = null;
+        let currentEnergy = 'Normal';
+        let suggestedType = 'A';
+
+        // Rest Timer State
+        let restTotal = 120;
+        let restRem = 0;
+        let restTimer = null;
+        let isMuted = false;
+
+        // Analytics State
+        let chartMetric = 'e1rm'; // 'e1rm' | 'weight' | 'reps1'
+        let volMode = 'direct';   // 'direct' | 'effective'
+
+        // =========================================================
+        // HELPERS & STORAGE
+        // =========================================================
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                workouts = raw ? JSON.parse(raw) : [];
+                workouts.sort((a, b) => new Date(b.date) - new Date(a.date));
+            } catch (e) { workouts = []; }
+
+            try {
+                const d = localStorage.getItem(DRAFT_KEY);
+                if (d) {
+                    activeWorkout = JSON.parse(d);
+                    showActiveWorkoutUI();
+                }
+            } catch (e) { activeWorkout = null; }
+        }
+
+        function saveWorkouts() {
+            workouts.sort((a, b) => new Date(b.date) - new Date(a.date));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(workouts));
+        }
+
+        function saveDraft() {
+            if (activeWorkout) localStorage.setItem(DRAFT_KEY, JSON.stringify(activeWorkout));
+            else localStorage.removeItem(DRAFT_KEY);
+        }
+
+        function calcE1RM(w, r) {
+            const weight = parseFloat(w) || 0;
+            const reps = parseInt(r) || 0;
+            if (weight <= 0 || reps <= 0) return 0;
+            if (reps === 1) return weight;
+            return +(weight * (1 + reps / 30)).toFixed(1);
+        }
+
+        function dateKey(d) {
+            const dt = new Date(d);
+            return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        }
+
+        function shortDate(iso) {
+            return new Date(iso).toLocaleDateString('es-CO', { day: '2-digit', month: 'short' });
+        }
+
+        function getLastLog(exId) {
+            for (const w of workouts) {
+                const ex = (w.exercises || []).find(e => e.id === exId && e.sets && e.sets.length > 0);
+                if (ex) return { date: w.date, sets: ex.sets };
+            }
+            return null;
+        }
+
+        function toast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window._tTimer);
+            window._tTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+        }
+
+        // =========================================================
+        // SPLASH & NAVIGATION
+        // =========================================================
+        function hideSplash() {
+            document.getElementById('splash').classList.add('hide');
+        }
+
+        function switchTab(tab) {
+            ['home', 'train', 'analytics', 'data'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+                document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+            });
+            if (tab === 'home') renderHome();
+            if (tab === 'train') renderTrainPicker();
+            if (tab === 'analytics') renderAnalytics();
+            if (tab === 'data') renderDataTab();
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+
+        // =========================================================
+        // TAB 1: INICIO
+        // =========================================================
+        function renderHome() {
+            const now = new Date();
+            document.getElementById('home-date').textContent = now.toLocaleDateString('es-CO', {
+                weekday: 'long', day: 'numeric', month: 'long'
+            });
+
+            // Alternate A <-> B
+            const last = workouts.find(w => w.sessionType === 'A' || w.sessionType === 'B');
+            suggestedType = (!last || last.sessionType === 'B') ? 'A' : 'B';
+            const r = ROUTINES[suggestedType];
+            document.getElementById('sug-title').textContent = `${r.short} · ${r.name}`;
+            document.getElementById('sug-sub').textContent = r.subtitle;
+
+            // Weekly Goal (Mon-Sun)
+            const dow = (now.getDay() + 6) % 7;
+            const mon = new Date(now);
+            mon.setHours(0, 0, 0, 0);
+            mon.setDate(now.getDate() - dow);
+
+            const weekCount = workouts.filter(w => new Date(w.date) >= mon).length;
+            const pct = Math.min(100, Math.round((weekCount / 4) * 100));
+            document.getElementById('weekly-text').textContent = `${weekCount} / 4 entrenos esta semana`;
+            document.getElementById('weekly-pct-badge').textContent = `${pct}%`;
+            document.getElementById('weekly-bar').style.width = `${pct}%`;
+
+            // Streak
+            let streak = 0;
+            for (let i = 0; i < 52; i++) {
+                const ws = new Date(mon); ws.setDate(mon.getDate() - i * 7);
+                const we = new Date(ws); we.setDate(ws.getDate() + 7);
+                const any = workouts.some(w => { const d = new Date(w.date); return d >= ws && d < we; });
+                if (any) streak++;
+                else if (i > 0) break;
+            }
+            document.getElementById('stat-streak').textContent = `${streak} sem`;
+            document.getElementById('stat-total-sessions').textContent = `${workouts.length}`;
+            document.getElementById('stat-last-vol').textContent = workouts[0] ? `${(workouts[0].totalVolume / 1000).toFixed(1)}t` : '--';
+
+            renderHeatmap();
+        }
+
+        function startSuggested() { startWorkout(suggestedType); }
+
+        function renderHeatmap() {
+            const byDate = {};
+            workouts.forEach(w => {
+                const k = dateKey(w.date);
+                if (!byDate[k]) byDate[k] = [];
+                byDate[k].push(w);
+            });
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const html = [];
+
+            for (let i = 83; i >= 0; i--) {
+                const d = new Date(today);
+                d.setDate(today.getDate() - i);
+                const k = dateKey(d);
+                const logs = byDate[k] || [];
+                const vol = logs.reduce((a, x) => a + (x.totalVolume || 0), 0);
+
+                let cls = 'hm-cell';
+                if (logs.length > 0) {
+                    if (vol >= 6000) cls += ' lvl-3';
+                    else if (vol >= 4000) cls += ' lvl-2';
+                    else cls += ' lvl-1';
+                }
+                const dStr = d.toLocaleDateString('es-CO', { day: '2-digit', month: 'short' });
+                const info = logs.length > 0 ? logs.map(l => `${l.title} (${l.totalSets}s)`).join(' + ') : 'Descanso';
+                html.push(`<button class="${cls}" onclick="showHmInfo('${dStr}','${info.replace(/'/g, '')}')" title="${dStr}: ${info}"></button>`);
+            }
+            document.getElementById('heatmap-grid').innerHTML = html.join('');
+        }
+
+        function showHmInfo(dStr, info) {
+            document.getElementById('hm-caption').innerHTML = `<strong style="color:var(--text-primary);">${dStr}</strong><span style="color:var(--blue-400);font-weight:600;">${info}</span>`;
+        }
+
+        // =========================================================
+        // TAB 2: ENTRENAR (WITH ONE-TAP [ 3 | 4 ] SETS CONTROL)
+        // =========================================================
+        function renderTrainPicker() {
+            ['A', 'B'].forEach(t => {
+                const last = workouts.find(w => w.sessionType === t);
+                document.getElementById(`pick-last-${t.toLowerCase()}`).textContent = last ? `Última: ${shortDate(last.date)}` : 'Sin registros';
+            });
+        }
+
+        function startWorkout(type) {
+            if (activeWorkout) {
+                switchTab('train');
+                toast('Ya tienes una sesión abierta');
+                return;
+            }
+            const tpl = ROUTINES[type];
+            activeWorkout = {
+                id: 'wk_' + Date.now(),
+                sessionType: type,
+                title: `${tpl.short} · ${tpl.name}`,
+                startedAt: Date.now(),
+                exercises: tpl.exercises.map(ex => buildExState(ex))
+            };
+            currentEnergy = 'Normal';
+            setEnergy('Normal');
+            document.getElementById('act-note').value = '';
+            saveDraft();
+            showActiveWorkoutUI();
+            switchTab('train');
+        }
+
+        function buildExState(ex) {
+            const last = getLastLog(ex.id);
+            const count = ex.sets; // default 3 or 4
+            const sets = [];
+            for (let i = 0; i < count; i++) {
+                const prev = last ? (last.sets[i] || last.sets[last.sets.length - 1]) : null;
+                sets.push({
+                    weight: prev ? prev.weight : ex.initW,
+                    reps: prev ? prev.reps : ex.initR,
+                    done: false
+                });
+            }
+            return { ...ex, skipped: false, lastLog: last, sets };
+        }
+
+        function showActiveWorkoutUI() {
+            if (!activeWorkout) return;
+            document.getElementById('train-picker').classList.add('hidden');
+            document.getElementById('train-active').classList.remove('hidden');
+            document.getElementById('nav-dot').classList.remove('hidden');
+
+            document.getElementById('act-badge').textContent = `SESIÓN ${activeWorkout.sessionType}`;
+            document.getElementById('act-title').textContent = activeWorkout.title.replace(/^Sesión [AB] · /, '');
+
+            clearInterval(activeClockTimer);
+            activeClockTimer = setInterval(updateClock, 1000);
+            updateClock();
+            renderActiveExercises();
+        }
+
+        function updateClock() {
+            if (!activeWorkout) return;
+            const s = Math.max(0, Math.floor((Date.now() - activeWorkout.startedAt) / 1000));
+            document.getElementById('act-clock').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+        }
+
+        // CORE FEATURE: ONE-TAP SET COUNT SWITCHER (3 <-> 4, OR 2..5)
+        function setExerciseSetCount(exIdx, targetCount) {
+            const ex = activeWorkout.exercises[exIdx];
+            const clamped = Math.max(2, Math.min(5, targetCount));
+            if (clamped === ex.sets.length) return;
+
+            if (clamped > ex.sets.length) {
+                while (ex.sets.length < clamped) {
+                    const idx = ex.sets.length;
+                    const lastPrev = ex.lastLog && ex.lastLog.sets[idx] ? ex.lastLog.sets[idx] : null;
+                    const curLast = ex.sets[ex.sets.length - 1] || { weight: ex.initW, reps: ex.initR };
+                    ex.sets.push({
+                        weight: lastPrev ? lastPrev.weight : curLast.weight,
+                        reps: lastPrev ? lastPrev.reps : curLast.reps,
+                        done: false
+                    });
+                }
+            } else {
+                // Trim cleanly without losing sets 1..clamped
+                ex.sets = ex.sets.slice(0, clamped);
+            }
+            renderActiveExercises();
+        }
+
+        // Swap Tríceps polea baja with Tríceps polea alta
+        function swapExerciseOrder(exIdx, dir) {
+            const targetIdx = exIdx + dir;
+            if (targetIdx < 0 || targetIdx >= activeWorkout.exercises.length) return;
+            const arr = activeWorkout.exercises;
+            [arr[exIdx], arr[targetIdx]] = [arr[targetIdx], arr[exIdx]];
+            renderActiveExercises();
+            toast('Orden actualizado');
+        }
+
+        function renderActiveExercises() {
+            const container = document.getElementById('act-exercises');
+            let totalSets = 0;
+            let doneSets = 0;
+
+            container.innerHTML = activeWorkout.exercises.map((ex, exIdx) => {
+                if (!ex.skipped) {
+                    totalSets += ex.sets.length;
+                    doneSets += ex.sets.filter(s => s.done).length;
+                }
+                const n = ex.sets.length;
+
+                // Ghost Hint
+                let ghostHTML = `<span>Primera vez · Meta: ${ex.repMin}–${ex.repMax} reps</span>`;
+                if (ex.lastLog && ex.lastLog.sets.length > 0) {
+                    const lw = ex.lastLog.sets[0].weight;
+                    const lreps = ex.lastLog.sets.map(s => s.reps).join('-');
+                    const allMax = ex.lastLog.sets.every(s => s.reps >= ex.repMax);
+                    if (allMax) {
+                        ghostHTML = `
+                            <span class="tabular">Última vez: <strong style="color:var(--text-primary);">${lw} kg</strong> (${lreps})</span>
+                            <span class="badge badge-green">Sube placa</span>
+                        `;
+                    } else {
+                        const nextR = ex.lastLog.sets[0].reps + 1;
+                        ghostHTML = `
+                            <span class="tabular">Última vez: <strong style="color:var(--text-primary);">${lw} kg</strong> (${lreps})</span>
+                            <span style="color:var(--blue-400);font-weight:700;">Meta hoy: raspar ${nextR} en serie 1</span>
+                        `;
+                    }
+                }
+
+                return `
+                    <div class="ex-card ${ex.skipped ? 'skipped' : ''}">
+                        <!-- Header + ONE-TAP [ 3 | 4 ] CONTROL -->
+                        <div class="row-between" style="align-items:flex-start;">
+                            <div style="min-width:0;">
+                                <div style="font-size:14px;font-weight:800;line-height:1.25;">${ex.name}</div>
+                                <div class="row-center" style="margin-top:5px;flex-wrap:wrap;gap:5px;">
+                                    <span class="badge badge-blue">${ex.primary}</span>
+                                    <span class="badge badge-muted tabular">${ex.repMin}–${ex.repMax} reps</span>
+                                    ${ex.skippable ? `<button class="badge badge-muted" onclick="toggleSkip(${exIdx})">${ex.skipped ? 'Incluir hoy' : 'Omitir hoy'}</button>` : ''}
+                                    ${ex.swappable ? `<button class="badge badge-muted" onclick="swapExerciseOrder(${exIdx}, ${exIdx > 1 ? -1 : 1})" title="Cambiar orden">⇅ Orden</button>` : ''}
+                                </div>
+                            </div>
+
+                            ${!ex.skipped ? `
+                                <div class="sets-control-wrap" aria-label="Selector de series">
+                                    <button class="mini-pm" onclick="setExerciseSetCount(${exIdx}, ${n - 1})" title="Menos series">−</button>
+                                    <div class="pill-34">
+                                        <button class="${n === 3 ? 'active' : ''}" onclick="setExerciseSetCount(${exIdx}, 3)">3</button>
+                                        <button class="${n === 4 ? 'active' : ''}" onclick="setExerciseSetCount(${exIdx}, 4)">4</button>
+                                    </div>
+                                    <button class="mini-pm" onclick="setExerciseSetCount(${exIdx}, ${n + 1})" title="Más series">+</button>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        ${!ex.skipped ? `
+                            <div class="ghost-line">${ghostHTML}</div>
+
+                            <div class="stack-sm" style="gap:6px;">
+                                <div class="set-header-row">
+                                    <div>#</div>
+                                    <div>Peso (kg)</div>
+                                    <div>Reps</div>
+                                    <div>✓</div>
+                                </div>
+                                ${ex.sets.map((s, sIdx) => `
+                                    <div class="set-row ${s.done ? 'done' : ''}">
+                                        <div class="set-num tabular">${sIdx + 1}</div>
+                                        <div class="stepper">
+                                            <button class="step-btn" onclick="stepVal(${exIdx},${sIdx},'weight',-2.5)">−</button>
+                                            <input type="number" step="0.5" class="step-input tabular" value="${s.weight}" onchange="editVal(${exIdx},${sIdx},'weight',this.value)">
+                                            <button class="step-btn" onclick="stepVal(${exIdx},${sIdx},'weight',2.5)">+</button>
+                                        </div>
+                                        <div class="stepper">
+                                            <button class="step-btn" onclick="stepVal(${exIdx},${sIdx},'reps',-1)">−</button>
+                                            <input type="number" class="step-input tabular" style="width:40px;" value="${s.reps}" onchange="editVal(${exIdx},${sIdx},'reps',this.value)">
+                                            <button class="step-btn" onclick="stepVal(${exIdx},${sIdx},'reps',1)">+</button>
+                                        </div>
+                                        <button class="check-btn" onclick="toggleDone(${exIdx},${sIdx})">✓</button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('act-done-count').textContent = `${doneSets}/${totalSets} ✓`;
+            saveDraft();
+        }
+
+        function stepVal(exIdx, sIdx, field, delta) {
+            const s = activeWorkout.exercises[exIdx].sets[sIdx];
+            s[field] = Math.max(0, +(parseFloat(s[field]) + delta).toFixed(2));
+            renderActiveExercises();
+        }
+
+        function editVal(exIdx, sIdx, field, val) {
+            activeWorkout.exercises[exIdx].sets[sIdx][field] = Math.max(0, parseFloat(val) || 0);
+            saveDraft();
+        }
+
+        function toggleDone(exIdx, sIdx) {
+            const s = activeWorkout.exercises[exIdx].sets[sIdx];
+            s.done = !s.done;
+            renderActiveExercises();
+            if (s.done) startRest(120);
+        }
+
+        function toggleSkip(exIdx) {
+            activeWorkout.exercises[exIdx].skipped = !activeWorkout.exercises[exIdx].skipped;
+            renderActiveExercises();
+        }
+
+        function setEnergy(level) {
+            currentEnergy = level;
+            document.getElementById('en-100').classList.toggle('active', level === 'Al 100');
+            document.getElementById('en-norm').classList.toggle('active', level === 'Normal');
+            document.getElementById('en-low').classList.toggle('active', level === 'Fundido');
+        }
+
+        // Optional Exercises Modal
+        function openOptionalModal() {
+            const opts = ROUTINES[activeWorkout.sessionType].optionals || [];
+            document.getElementById('opt-list').innerHTML = opts.map((o, idx) => {
+                const exists = activeWorkout.exercises.some(e => e.id === o.id);
+                return `
+                    <button class="btn-secondary row-between" style="width:100%;padding:12px;text-align:left;${exists ? 'opacity:0.45;' : ''}" ${exists ? 'disabled' : ''} onclick="addOptional(${idx})">
+                        <div>
+                            <div style="font-weight:700;color:var(--text-primary);">${o.name}</div>
+                            <div class="card-sub">${o.primary} · ${o.sets} series · ${o.repMin}–${o.repMax} reps</div>
+                        </div>
+                        <span style="color:var(--blue-400);font-weight:800;">${exists ? 'Listo' : '+ Añadir'}</span>
+                    </button>
+                `;
+            }).join('');
+            document.getElementById('opt-modal').classList.remove('hidden');
+        }
+        function closeOptionalModal() { document.getElementById('opt-modal').classList.add('hidden'); }
+        function addOptional(idx) {
+            const o = ROUTINES[activeWorkout.sessionType].optionals[idx];
+            if (!o) return;
+            activeWorkout.exercises.push(buildExState(o));
+            closeOptionalModal();
+            renderActiveExercises();
+            toast(`${o.name} agregado`);
+        }
+
+        function askCancelWorkout() {
+            openConfirm('¿Cancelar sesión?', 'Se descartará el entrenamiento en curso.', () => {
+                clearActive();
+                toast('Sesión cancelada');
+            });
+        }
+
+        function clearActive() {
+            activeWorkout = null;
+            saveDraft();
+            clearInterval(activeClockTimer);
+            stopRest();
+            document.getElementById('train-active').classList.add('hidden');
+            document.getElementById('train-picker').classList.remove('hidden');
+            document.getElementById('nav-dot').classList.add('hidden');
+        }
+
+        // CRITICAL: SAVE ONLY CHECKED (✓) SETS
+        function finishWorkout() {
+            const completedExercises = activeWorkout.exercises
+                .filter(e => !e.skipped)
+                .map(e => ({
+                    id: e.id,
+                    name: e.name,
+                    primary: e.primary,
+                    secondary: e.secondary || [],
+                    repMin: e.repMin,
+                    repMax: e.repMax,
+                    sets: e.sets.filter(s => s.done).map(s => ({
+                        weight: parseFloat(s.weight) || 0,
+                        reps: parseInt(s.reps) || 0
+                    }))
+                }))
+                .filter(e => e.sets.length > 0);
+
+            if (completedExercises.length === 0) {
+                toast('Marca al menos una serie con ✓');
+                return;
+            }
+
+            // Detect PRs (e1RM or Max Weight)
+            const prs = [];
+            completedExercises.forEach(ex => {
+                let prevE1RM = 0, prevW = 0;
+                workouts.forEach(w => {
+                    const f = (w.exercises || []).find(x => x.id === ex.id);
+                    if (f && f.sets) {
+                        f.sets.forEach(s => {
+                            const e1 = calcE1RM(s.weight, s.reps);
+                            if (e1 > prevE1RM) prevE1RM = e1;
+                            if (s.weight > prevW) prevW = s.weight;
+                        });
+                    }
+                });
+                const curE1RM = Math.max(...ex.sets.map(s => calcE1RM(s.weight, s.reps)));
+                const curW = Math.max(...ex.sets.map(s => s.weight));
+                if (prevE1RM > 0 && curE1RM > prevE1RM) prs.push(`${ex.name}: nuevo e1RM ${curE1RM} kg`);
+                else if (prevW > 0 && curW > prevW) prs.push(`${ex.name}: nuevo peso máx ${curW} kg`);
+            });
+
+            const durationMin = Math.max(1, Math.round((Date.now() - activeWorkout.startedAt) / 60000));
+            const totalVolume = Math.round(completedExercises.reduce((a, e) => a + e.sets.reduce((sa, s) => sa + s.weight * s.reps, 0), 0));
+            const totalSets = completedExercises.reduce((a, e) => a + e.sets.length, 0);
+
+            const record = {
+                id: activeWorkout.id,
+                date: new Date().toISOString(),
+                sessionType: activeWorkout.sessionType,
+                title: activeWorkout.title,
+                durationMin,
+                totalVolume,
+                totalSets,
+                energy: currentEnergy,
+                notes: document.getElementById('act-note').value.trim(),
+                prs,
+                exercises: completedExercises
+            };
+
+            workouts.unshift(record);
+            saveWorkouts();
+            clearActive();
+
+            // Show Summary Modal
+            document.getElementById('sum-date').textContent = shortDate(record.date);
+            document.getElementById('sum-title').textContent = record.title;
+            document.getElementById('sum-energy').textContent = `Energía: ${record.energy}`;
+            document.getElementById('sum-dur').textContent = `${record.durationMin}m`;
+            document.getElementById('sum-sets').textContent = `${record.totalSets}`;
+            document.getElementById('sum-kg').textContent = record.totalVolume.toLocaleString('es-CO');
+
+            const prBox = document.getElementById('sum-prs-box');
+            if (prs.length > 0) {
+                prBox.classList.remove('hidden');
+                document.getElementById('sum-prs-list').innerHTML = prs.map(p => `<div>• ${p}</div>`).join('');
+            } else {
+                prBox.classList.add('hidden');
+            }
+            document.getElementById('sum-modal').classList.remove('hidden');
+        }
+
+        function closeSummary() {
+            document.getElementById('sum-modal').classList.add('hidden');
+            switchTab('home');
+        }
+
+        // =========================================================
+        // REST TIMER + WEB AUDIO API CHIME + VIBRATION
+        // =========================================================
+        function playChime() {
+            if (isMuted) return;
+            try {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new Ctx();
+                [0, 0.2].forEach((offset, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(i === 0 ? 784 : 1046.5, ctx.currentTime + offset);
+                    gain.gain.setValueAtTime(0.16, ctx.currentTime + offset);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.22);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + offset);
+                    osc.stop(ctx.currentTime + offset + 0.23);
+                });
+            } catch (e) {}
+        }
+
+        function startRest(sec) {
+            restTotal = sec;
+            restRem = sec;
+            const bar = document.getElementById('rest-bar');
+            bar.classList.remove('hidden', 'timer-done-flash');
+            updateRestUI();
+
+            clearInterval(restTimer);
+            restTimer = setInterval(() => {
+                restRem--;
+                if (restRem <= 0) {
+                    clearInterval(restTimer);
+                    restRem = 0;
+                    updateRestUI();
+                    playChime();
+                    if (navigator.vibrate) navigator.vibrate([120, 80, 120]);
+                    bar.classList.add('timer-done-flash');
+                    toast('¡Tiempo! Dale a la siguiente');
+                    setTimeout(stopRest, 2000);
+                } else {
+                    updateRestUI();
+                }
+            }, 1000);
+        }
+
+        function updateRestUI() {
+            const m = String(Math.floor(restRem / 60)).padStart(2, '0');
+            const s = String(restRem % 60).padStart(2, '0');
+            document.getElementById('rest-time').textContent = `${m}:${s}`;
+            document.getElementById('rest-fill').style.width = `${restTotal > 0 ? (restRem / restTotal) * 100 : 0}%`;
+        }
+
+        function addRest(delta) {
+            restRem = Math.max(5, restRem + delta);
+            if (restRem > restTotal) restTotal = restRem;
+            updateRestUI();
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            document.getElementById('rest-mute-btn').textContent = isMuted ? '🔇' : '🔊';
+            toast(isMuted ? 'Sonido silenciado' : 'Sonido activado');
+        }
+
+        function stopRest() {
+            clearInterval(restTimer);
+            document.getElementById('rest-bar').classList.add('hidden');
+        }
+
+        // =========================================================
+        // TAB 3: ANALÍTICA (100% INLINE SVG CHARTS)
+        // =========================================================
+        function renderAnalytics() {
+            populateExSelect();
+            renderProgressChart();
+            renderTrafficLight();
+            renderWeeklyVolumeSVG();
+            renderEnergyVsPerf();
+        }
+
+        function populateExSelect() {
+            const sel = document.getElementById('an-ex-select');
+            const prev = sel.value;
+            const map = new Map();
+            ['A', 'B'].forEach(k => {
+                ROUTINES[k].exercises.forEach(e => map.set(e.id, e.name));
+                ROUTINES[k].optionals.forEach(e => map.set(e.id, e.name));
+            });
+            workouts.forEach(w => (w.exercises || []).forEach(e => map.set(e.id, e.name)));
+
+            sel.innerHTML = '';
+            map.forEach((name, id) => {
+                const o = document.createElement('option');
+                o.value = id;
+                o.textContent = name;
+                sel.appendChild(o);
+            });
+            if (prev && map.has(prev)) sel.value = prev;
+            else if (map.has('triceps_baja')) sel.value = 'triceps_baja';
+        }
+
+        function setChartMetric(m) {
+            chartMetric = m;
+            ['e1rm', 'weight', 'reps1'].forEach(k => {
+                document.getElementById(`m-${k}`).classList.toggle('active', k === m);
+            });
+            renderProgressChart();
+        }
+
+        function computeSignals() {
+            const map = new Map();
+            workouts.forEach(w => {
+                (w.exercises || []).forEach(e => {
+                    if (!e.sets || e.sets.length === 0) return;
+                    if (!map.has(e.id)) map.set(e.id, { id: e.id, name: e.name, repMax: e.repMax || 12, logs: [] });
+                    const bestE1RM = Math.max(...e.sets.map(s => calcE1RM(s.weight, s.reps)));
+                    map.get(e.id).logs.push({ bestE1RM, sets: e.sets });
+                });
+            });
+
+            const out = [];
+            map.forEach(item => {
+                const logs = item.logs; // newest first
+                const latest = logs[0];
+                const allHitMax = latest.sets.every(s => s.reps >= item.repMax);
+
+                let status = 'progress', label = 'EN PROGRESO', cls = 'badge-blue';
+                if (allHitMax) {
+                    status = 'up'; label = 'SUBE PLACA'; cls = 'badge-green';
+                } else if (logs.length >= 3 && logs[0].bestE1RM <= logs[1].bestE1RM && logs[1].bestE1RM <= logs[2].bestE1RM) {
+                    status = 'plateau'; label = 'REVISAR / PLANO'; cls = 'badge-amber';
+                }
+                out.push({ id: item.id, name: item.name, e1rm: latest.bestE1RM, setsCount: latest.sets.length, status, label, cls });
+            });
+            return out;
+        }
+
+        function renderProgressChart() {
+            const exId = document.getElementById('an-ex-select').value;
+            const pts = [];
+            const ratios = [];
+
+            [...workouts].reverse().forEach(w => {
+                const ex = (w.exercises || []).find(e => e.id === exId);
+                if (ex && ex.sets && ex.sets.length > 0) {
+                    const e1rm = Math.max(...ex.sets.map(s => calcE1RM(s.weight, s.reps)));
+                    const weight = Math.max(...ex.sets.map(s => s.weight));
+                    const reps1 = ex.sets[0].reps;
+                    if (ex.sets.length >= 2 && ex.sets[0].reps > 0) {
+                        ratios.push(ex.sets[ex.sets.length - 1].reps / ex.sets[0].reps);
+                    }
+                    pts.push({ label: shortDate(w.date), e1rm, weight, reps1 });
+                }
+            });
+
+            const box = document.getElementById('an-svg-chart');
+            if (pts.length === 0) {
+                box.innerHTML = `<div class="card-sub" style="padding:20px;text-align:center;">Sin datos. Ve a <strong>Datos</strong> y toca "Cargar ejemplo (4 sem)".</div>`;
+                document.getElementById('an-best-e1rm').textContent = '--';
+                document.getElementById('an-best-w').textContent = '--';
+                document.getElementById('an-fatigue').textContent = '--';
+                document.getElementById('an-trend-badge').textContent = 'Sin datos';
+                document.getElementById('an-trend-badge').className = 'badge badge-muted';
+                return;
+            }
+
+            document.getElementById('an-best-e1rm').textContent = `${Math.max(...pts.map(p => p.e1rm))} kg`;
+            document.getElementById('an-best-w').textContent = `${Math.max(...pts.map(p => p.weight))} kg`;
+            const avgRatio = ratios.length ? Math.round((ratios.reduce((a, b) => a + b, 0) / ratios.length) * 100) + '%' : '--';
+            document.getElementById('an-fatigue').textContent = avgRatio;
+
+            const sig = computeSignals().find(s => s.id === exId);
+            const tb = document.getElementById('an-trend-badge');
+            if (sig) { tb.textContent = sig.label; tb.className = `badge ${sig.cls}`; }
+
+            // Pure SVG Line + Dot Chart
+            const W = 380, H = 180, pL = 34, pR = 20, pT = 24, pB = 26;
+            const vals = pts.map(p => p[chartMetric]);
+            let minV = Math.min(...vals), maxV = Math.max(...vals);
+            if (minV === maxV) { minV = Math.max(0, minV - 2); maxV += 2; }
+            else { const m = (maxV - minV) * 0.18; minV = Math.max(0, minV - m); maxV += m; }
+
+            const step = pts.length > 1 ? (W - pL - pR) / (pts.length - 1) : 0;
+            const coords = pts.map((p, i) => ({
+                x: pts.length > 1 ? pL + i * step : W / 2,
+                y: pT + (1 - (p[chartMetric] - minV) / (maxV - minV)) * (H - pT - pB),
+                val: p[chartMetric],
+                lbl: p.label
+            }));
+
+            const linePts = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+            const area = coords.length > 1
+                ? `M ${coords[0].x},${H - pB} L ${coords.map(c => `${c.x},${c.y}`).join(' L ')} L ${coords[coords.length - 1].x},${H - pB} Z`
+                : '';
+
+            box.innerHTML = `
+                <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:185px;display:block;">
+                    <defs>
+                        <linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.32"/>
+                            <stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+                    ${[0, 0.5, 1].map(t => {
+                        const y = pT + t * (H - pT - pB);
+                        const v = (maxV - t * (maxV - minV)).toFixed(chartMetric === 'reps1' ? 0 : 1);
+                        return `
+                            <line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="#262D3D" stroke-dasharray="3 3"/>
+                            <text x="${pL - 6}" y="${y + 3}" text-anchor="end" fill="#64748B" font-size="9" font-weight="700">${v}</text>
+                        `;
+                    }).join('')}
+                    ${area ? `<path d="${area}" fill="url(#gBlue)"/>` : ''}
+                    ${coords.length > 1 ? `<polyline fill="none" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${linePts}"/>` : ''}
+                    ${coords.map((c, i) => `
+                        <circle cx="${c.x}" cy="${c.y}" r="4" fill="#090A0E" stroke="#38BDF8" stroke-width="2.5"/>
+                        <text x="${c.x}" y="${c.y - 9}" text-anchor="middle" fill="#F8FAFC" font-size="9" font-weight="700">${c.val}</text>
+                        ${(i === 0 || i === coords.length - 1 || coords.length <= 6) ? `<text x="${c.x}" y="${H - 7}" text-anchor="middle" fill="#94A3B8" font-size="9">${c.lbl}</text>` : ''}
+                    `).join('')}
+                </svg>
+            `;
+        }
+
+        function renderTrafficLight() {
+            const list = document.getElementById('an-traffic-list');
+            const sigs = computeSignals();
+            if (sigs.length === 0) {
+                list.innerHTML = `<div class="card-sub" style="text-align:center;padding:10px;">Sin ejercicios registrados aún.</div>`;
+                return;
+            }
+            list.innerHTML = sigs.map(s => `
+                <div class="row-between" style="background:var(--bg-card-2);border:1px solid var(--border-subtle);border-radius:10px;padding:9px 11px;">
+                    <div style="min-width:0;">
+                        <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.name}</div>
+                        <div class="card-sub tabular">e1RM: <strong style="color:var(--text-primary);">${s.e1rm} kg</strong> · última: ${s.setsCount} series ✓</div>
+                    </div>
+                    <span class="badge ${s.cls}">${s.label}</span>
+                </div>
+            `).join('');
+        }
+
+        function setVolMode(m) {
+            volMode = m;
+            document.getElementById('vol-dir').classList.toggle('active', m === 'direct');
+            document.getElementById('vol-eff').classList.toggle('active', m === 'effective');
+            renderWeeklyVolumeSVG();
+        }
+
+        function renderWeeklyVolumeSVG() {
+            const counts = {};
+            MUSCLE_TARGETS.forEach(t => counts[t.muscle] = 0);
+
+            const ref = workouts[0] ? new Date(workouts[0].date) : new Date();
+            const cutoff = new Date(ref.getTime() - 7 * 86400000);
+
+            workouts.forEach(w => {
+                if (new Date(w.date) >= cutoff) {
+                    (w.exercises || []).forEach(e => {
+                        const n = (e.sets || []).length;
+                        if (counts[e.primary] !== undefined) counts[e.primary] += n;
+                        if (volMode === 'effective' && e.secondary) {
+                            e.secondary.forEach(sec => {
+                                if (counts[sec.m] !== undefined) counts[sec.m] += n * sec.w;
+                            });
+                        }
+                    });
+                }
+            });
+
+            const rowH = 30, W = 360, labelW = 92, barMaxW = 195, maxScale = 20;
+            const H = MUSCLE_TARGETS.length * rowH + 8;
+
+            const rowsSVG = MUSCLE_TARGETS.map((t, i) => {
+                const val = counts[t.muscle];
+                const y = i * rowH + 6;
+                const wBar = Math.min(barMaxW, (val / maxScale) * barMaxW);
+                const xMin = labelW + (t.min / maxScale) * barMaxW;
+                const xMax = labelW + (t.max / maxScale) * barMaxW;
+                const inZone = val >= t.min && val <= t.max;
+                const fill = inZone ? '#3B82F6' : val > t.max ? '#10B981' : '#64748B';
+
+                return `
+                    <text x="0" y="${y + 13}" fill="#F8FAFC" font-size="10.5" font-weight="600">${t.muscle}</text>
+                    <rect x="${labelW}" y="${y + 4}" width="${barMaxW}" height="10" rx="5" fill="#090A0E" stroke="#262D3D"/>
+                    <!-- Target Zone Marker -->
+                    <rect x="${xMin}" y="${y + 3}" width="${xMax - xMin}" height="12" rx="3" fill="rgba(56,189,248,0.12)" stroke="rgba(56,189,248,0.4)" stroke-dasharray="2 2"/>
+                    <rect x="${labelW}" y="${y + 4}" width="${wBar}" height="10" rx="5" fill="${fill}"/>
+                    <text x="${W}" y="${y + 13}" text-anchor="end" fill="${inZone ? '#38BDF8' : '#94A3B8'}" font-size="10" font-weight="700">${val} / ${t.min}-${t.max}</text>
+                `;
+            }).join('');
+
+            document.getElementById('an-vol-svg').innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;">${rowsSVG}</svg>`;
+        }
+
+        function renderEnergyVsPerf() {
+            const groups = { 'Al 100': [], 'Normal': [], 'Fundido': [] };
+            workouts.forEach(w => {
+                if (groups[w.energy]) {
+                    const bests = (w.exercises || []).map(e => Math.max(...e.sets.map(s => calcE1RM(s.weight, s.reps))));
+                    const avgE1 = bests.length ? bests.reduce((a, b) => a + b, 0) / bests.length : 0;
+                    groups[w.energy].push({ e1: avgE1, sets: w.totalSets || 0 });
+                }
+            });
+            const icons = { 'Al 100': '⚡', 'Normal': '🔋', 'Fundido': '🪫' };
+            document.getElementById('an-energy-grid').innerHTML = Object.keys(groups).map(k => {
+                const arr = groups[k];
+                const avgE1 = arr.length ? (arr.reduce((a, b) => a + b.e1, 0) / arr.length).toFixed(1) : '--';
+                const avgS = arr.length ? Math.round(arr.reduce((a, b) => a + b.sets, 0) / arr.length) : '--';
+                return `
+                    <div class="stat-mini">
+                        <div style="font-size:14px;">${icons[k]}</div>
+                        <div class="stat-mini-lbl" style="font-weight:700;color:var(--text-primary);">${k}</div>
+                        <div class="tabular" style="font-size:13px;font-weight:800;color:var(--blue-400);margin-top:4px;">${avgE1 !== '--' ? avgE1 + ' kg' : '--'}</div>
+                        <div class="stat-mini-lbl tabular">${avgS !== '--' ? avgS + ' series/ses' : '0 ses.'}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================
+        // TAB 4: DATOS (EXPORT CSV/JSON, HISTORY, DEMO DATA)
+        // =========================================================
+        function renderDataTab() {
+            document.getElementById('hist-count').textContent = `${workouts.length}`;
+            const list = document.getElementById('hist-list');
+            if (workouts.length === 0) {
+                list.innerHTML = `<div class="card card-sub" style="text-align:center;">No hay sesiones guardadas todavía.</div>`;
+                return;
+            }
+            list.innerHTML = workouts.map(w => `
+                <details class="card" style="padding:12px 14px;">
+                    <summary class="row-between">
+                        <div>
+                            <div class="row-center" style="gap:6px;flex-wrap:wrap;">
+                                <span class="badge badge-blue">Sesión ${w.sessionType}</span>
+                                <span class="card-sub tabular">${shortDate(w.date)}</span>
+                                <span class="card-sub">· ${w.energy || 'Normal'}</span>
+                            </div>
+                            <div style="font-size:14px;font-weight:800;margin-top:5px;">${w.title}</div>
+                            <div class="card-sub tabular">${w.totalSets} series ✓ · ${(w.totalVolume || 0).toLocaleString('es-CO')} kg · ${w.durationMin || 55} min</div>
+                        </div>
+                        <span style="color:var(--text-muted);font-size:12px;">▾</span>
+                    </summary>
+                    <div class="stack-sm" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle);">
+                        ${w.notes ? `<div class="card-sub" style="font-style:italic;">"${w.notes}"</div>` : ''}
+                        ${(w.exercises || []).map(e => `
+                            <div class="row-between" style="font-size:12px;">
+                                <span style="font-weight:600;">${e.name} <span style="color:var(--blue-400);">(${e.sets.length}s)</span></span>
+                                <span class="card-sub tabular">${e.sets.map(s => `${s.weight}×${s.reps}`).join(' · ')}</span>
+                            </div>
+                        `).join('')}
+                        <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+                            <button class="btn-danger" style="padding:5px 10px;font-size:11px;" onclick="askDeleteOne('${w.id}')">Eliminar</button>
+                        </div>
+                    </div>
+                </details>
+            `).join('');
+        }
+
+        function exportCSV() {
+            if (workouts.length === 0) { toast('No hay datos para exportar'); return; }
+            const cols = ['workout_id', 'date', 'session_type', 'energy_level', 'duration_min', 'exercise_name', 'primary_muscle', 'set_number', 'weight_kg', 'reps', 'e1rm', 'notes'];
+            const rows = [cols.join(',')];
+            workouts.forEach(w => {
+                const d = w.date.split('T')[0];
+                const note = (w.notes || '').replace(/"/g, '""');
+                (w.exercises || []).forEach(e => {
+                    (e.sets || []).forEach((s, i) => {
+                        rows.push([
+                            w.id, d, w.sessionType, `"${w.energy || ''}"`, w.durationMin || 0,
+                            `"${e.name}"`, `"${e.primary}"`, i + 1, s.weight, s.reps,
+                            calcE1RM(s.weight, s.reps), `"${note}"`
+                        ].join(','));
+                    });
+                });
+            });
+            download('\uFEFF' + rows.join('\n'), `jp_gym_pandas_${dateKey(new Date())}.csv`, 'text/csv;charset=utf-8;');
+            toast('CSV exportado para Pandas');
+        }
+
+        function exportJSON() {
+            if (workouts.length === 0) { toast('No hay datos para respaldar'); return; }
+            download(JSON.stringify(workouts, null, 2), `jp_gym_backup_${dateKey(new Date())}.json`, 'application/json');
+            toast('Respaldo JSON descargado');
+        }
+
+        function importJSON(ev) {
+            const file = ev.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!Array.isArray(parsed)) throw new Error();
+                    workouts = parsed;
+                    saveWorkouts();
+                    renderDataTab();
+                    renderHome();
+                    toast(`${workouts.length} sesiones importadas`);
+                } catch (err) { toast('Archivo JSON inválido'); }
+            };
+            reader.readAsText(file);
+            ev.target.value = '';
+        }
+
+        function download(content, filename, mime) {
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = filename; a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function askDeleteOne(id) {
+            openConfirm('¿Eliminar sesión?', 'Esta sesión se borrará de tu historial.', () => {
+                workouts = workouts.filter(w => w.id !== id);
+                saveWorkouts();
+                renderDataTab();
+                renderHome();
+                toast('Sesión eliminada');
+            });
+        }
+
+        function askClearAll() {
+            openConfirm('¿Borrar todos los datos?', 'Se eliminará todo tu historial en este dispositivo.', () => {
+                workouts = [];
+                saveWorkouts();
+                renderDataTab();
+                renderHome();
+                toast('Datos borrados');
+            });
+        }
+
+        // DEMO DATA: 4 weeks mixing 3-set weekdays & 4-set weekends + Tríceps polea baja 9-8-7 -> 12-11-10
+        function loadDemoData() {
+            const now = Date.now(), D = 86400000;
+            const mk = (id, ago, type, dur, energy, notes, exs) => ({
+                id,
+                date: new Date(now - ago * D).toISOString(),
+                sessionType: type,
+                title: `${ROUTINES[type].short} · ${ROUTINES[type].name}`,
+                durationMin: dur,
+                totalVolume: Math.round(exs.reduce((a, e) => a + e.sets.reduce((sa, s) => sa + s.weight * s.reps, 0), 0)),
+                totalSets: exs.reduce((a, e) => a + e.sets.length, 0),
+                energy,
+                notes,
+                exercises: exs
+            });
+
+            const demo = [
+                // Week 1 (3 sets weekday)
+                mk('d1', 26, 'A', 54, 'Normal', 'Día entre semana (3 series)', [
+                    { id:'press_inclinado', name:'Press inclinado (mancuernas/máquina)', primary:'Pecho', secondary:[{m:'Tríceps',w:0.5}], repMin:8, repMax:12, sets:[{weight:25,reps:9},{weight:25,reps:8},{weight:25,reps:8}] },
+                    { id:'aperturas', name:'Aperturas (pec deck o polea)', primary:'Pecho', secondary:[], repMin:10, repMax:15, sets:[{weight:35,reps:12},{weight:35,reps:11},{weight:35,reps:10}] },
+                    { id:'jalon_pecho', name:'Jalón al pecho', primary:'Dorsales', secondary:[{m:'Bíceps',w:0.5}], repMin:8, repMax:12, sets:[{weight:50,reps:9},{weight:50,reps:9},{weight:50,reps:8},{weight:50,reps:8}] },
+                    { id:'polea_media', name:'Polea media sentado', primary:'Espalda Media', secondary:[{m:'Dorsales',w:0.5},{m:'Bíceps',w:0.5}], repMin:8, repMax:12, sets:[{weight:45,reps:10},{weight:45,reps:9},{weight:45,reps:9}] }
+                ]),
+                mk('d2', 24, 'B', 52, 'Normal', 'Polea baja clavada en 9', [
+                    { id:'press_militar', name:'Press militar', primary:'Hombro frontal', secondary:[{m:'Tríceps',w:0.5}], repMin:8, repMax:12, sets:[{weight:30,reps:9},{weight:30,reps:8},{weight:30,reps:8}] },
+                    { id:'triceps_alta', name:'Tríceps polea alta (agarre V / unilateral)', primary:'Tríceps', secondary:[], repMin:10, repMax:15, sets:[{weight:25,reps:12},{weight:25,reps:11},{weight:25,reps:10}] },
+                    { id:'triceps_baja', name:'Tríceps polea baja cuerda (sobre cabeza)', primary:'Tríceps', secondary:[], repMin:10, repMax:15, sets:[{weight:20,reps:9},{weight:20,reps:8},{weight:20,reps:7}] },
+                    { id:'predicador', name:'Bíceps máquina predicador', primary:'Bíceps', secondary:[], repMin:8, repMax:12, sets:[{weight:20,reps:10},{weight:20,reps:9},{weight:20,reps:8}] },
+                    { id:'martillo', name:'Curl martillo', primary:'Bíceps', secondary:[], repMin:10, repMax:14, sets:[{weight:12.5,reps:11},{weight:12.5,reps:10},{weight:12.5,reps:10}] },
+                    { id:'laterales', name:'Elevaciones laterales', primary:'Hombro Lat.', secondary:[], repMin:12, repMax:16, sets:[{weight:10,reps:13},{weight:10,reps:12},{weight:10,reps:12}] },
+                    { id:'posterior', name:'Hombro posterior en pec deck', primary:'Hombro Post.', secondary:[], repMin:12, repMax:16, sets:[{weight:30,reps:13},{weight:30,reps:12},{weight:30,reps:12}] }
+                ]),
+                // Week 2 (4 sets weekend A, 3 sets tired B)
+                mk('d3', 19, 'A', 64, 'Al 100', 'Fin de semana con 4 series', [
+                    { id:'press_inclinado', name:'Press inclinado (mancuernas/máquina)', primary:'Pecho', secondary:[{m:'Tríceps',w:0.5}], repMin:8, repMax:12, sets:[{weight:25,reps:10},{weight:25,reps:10},{weight:25,reps:9},{weight:25,reps:8}] },
+                    { id:'aperturas', name:'Aperturas (pec deck o polea)', primary:'Pecho', secondary:[], repMin:10, repMax:15, sets:[{weight:35,reps:13},{weight:35,reps:12},{weight:35,reps:11},{weight:35,reps:11}] },
+                    { id:'jalon_pecho', name:'Jalón al pecho', primary:'Dorsales', secondary:[{m:'Bíceps',w:0.5}], repMin:8, repMax:12, sets:[{weight:50,reps:10},{weight:50,reps:10},{weight:50,reps:9},{weight:50,reps:9}] },
+                    { id:'polea_media', name:'Polea media sentado', primary:'Espalda Media', secondary:[{m:'Dorsales',w:0.5},{m:'Bíceps',w:0.5}], repMin:8, repMax:12, sets:[{weight:45,reps:10},{weight:45,reps:10},{weight:45,reps:9}] }
+                ]),
+                mk('d4', 16, 'B', 50, 'Fundido', 'Parcial en la u, 3 series', [
+                    { id:'triceps_alta', name:'Tríceps polea alta (agarre V / unilateral)', primary:'Tríceps', secondary:[], repMin:10, repMax:15, sets:[{weight:25,reps:13},{weight:25,reps:12},{weight:25,reps:11}] },
+                    { id:'triceps_baja', name:'Tríceps polea baja cuerda (sobre cabeza)', primary:'Tríceps', secondary:[], repMin:10, repMax:15, sets:[{weight:20,reps:10},{weight:20,reps:9},{weight:20,reps:8}] },
+                    { id:'predicador', name:'Bíceps máquina predicador', primary:'Bíceps', secondary:[], repMin:8, repMax:12, sets:[{weight:20,reps:10},{weight:20,reps:9},{weight:20,reps:8}] },
+                    { id:'martillo', name:'Curl martillo', primary:'Bíceps', secondary:[], repMin:10, repMax:14, sets:[{weight:12.5,reps:12},{weight:12.5,reps:11},{weight:12.5,reps:10}] },
+                    { id:'laterales', name:'Elevaciones laterales', primary:'Hombro Lat.', secondary:[], repMin:12, repMax:16, sets:[{weight:10,reps:13},{weight:10,reps:13},{weight:10,reps:12}] },
+                    { id:'posterior', name:'Hombro posterior en pec deck', primary:'Hombro Post.', secondary:[], repMin:12, repMax:16, sets:[{weight:30,reps:13},{weight:30,reps:13},{weight:30,reps:12}] }
+                ]),
+                // Week 3
+                mk('d5', 11, 'A', 58, 'Normal', 'Subiendo reps', [
+                    { id:'press_inclinado', name:'Press inclinado (mancuernas/máquina)', primary:'Pecho', secondary:[{m:'Tríceps',w:0.5}], repMin:8, repMax:12, sets:[{weight:25,reps:11},{weight:25,reps:11},{weight:25,reps:10}] },
+                    { id:'aperturas', name:'Aperturas (pec deck o polea)', primary:'Pecho', secondary:[], repMin:10, repMax:15, sets:[{weight:35,reps:14},{weight:35,reps:13},{weight:35,reps:12}] },
+                    { id:'jalon_pecho', name:'Jalón al pecho', primary:'Dorsales', secondary:[{m:'Bíceps',w:0.5}], repMin:8, repMax:12, sets:[{weight:50,reps:11},{weight:50,reps:10},{weight:50,reps:10},{weight:50,reps:9}] },
+                    { id:'polea_media', name:'Polea media sentado', primary:'Espalda Media', secondary:[{m:'Dorsales',w:0.5},{m:'Bíceps',w:0.5}], repMin:8, repMax:12, sets:[{weight:45,reps:11},{weight:45,reps:10},{weight:45,reps:10}] }
+                ]),
+                mk('d6', 9, 'B', 57, 'Al 100', 'Polea baja respondiendo', [
+                    { id:'press_militar', name:'Press militar', primary:'Hombro frontal', secondary:[{m:'Tríceps',w:0.5}], repMin:8, repMax:12, sets:[{weight:30,reps:10},{weight:30,reps:9},{weight:30,reps:9}] },
+                    { id:'triceps_alta', name:'Tríceps polea alta (agarre V / unilateral)', primary:'Tríceps', secondary:[], repMin:10, repMax:15, sets:[{weight:25,reps:14},{weight:25,reps:13},{weight:25,reps:12}] },
+                    { id:'triceps_baja', name:'Tríceps polea baja cuerda (sobre cabeza)', primary:'Tríceps', secondary:[], repMin:10, repMax:15, sets:[{weight:20,reps:11},{weight:20,reps:10},{weight:20,reps:9}] },
+                    { id:'predicador', name:'Bíceps máquina predicador', primary:'Bíceps', secondary:[], repMin:8, repMax:12, sets:[{weight:20,reps:10},{weight:20,reps:9},{weight:20,reps:8}] },
+                    { id:'martillo', name:'Curl martillo', primary:'Bíceps', secondary:[], repMin:10, repMax:14, sets:[{weight:12.5,reps:12},{weight:12.5,reps:12},{weight:12.5,reps:11}] },
+                    { id:'laterales', name:'Elevaciones laterales', primary:'Hombro Lat.', secondary:[], repMin:12, repMax:16, sets:[{weight:10,reps:14},{weight:10,reps:13},{weight:10,reps:13}] },
+                    { id:'posterior', name:'Hombro posterior en pec deck', primary:'Hombro Post.', secondary:[], repMin:12, repMax:16, sets:[{weight:30,reps:14},{weight:30,reps:13},{weight:30,reps:13}] }
+                ]),
+                // Week 4 (current week)
+                mk('d7', 3, 'A', 65, 'Al 100', '4 series en pecho, listo para subir placa', [
+                    { id:'press_inclinado', name:'Press inclinado (mancuernas/máquina)', primary:'Pecho', secondary:[{m:'Tríceps',w:0.5}], repMin:8, repMax:12, sets:[{weight:25,reps:12},{weight:25,reps:12},{weight:25,reps:12},{weight:25,reps:12}] },
+                    { id:'aperturas', name:'Aperturas (pec deck o polea)', primary:'Pecho', secondary:[], repMin:10, repMax:15, sets:[{weight:35,reps:15},{weight:35,reps:14},{weight:35,reps:13},{weight:35,reps:12}] },
+                    { id:'jalon_pecho', name:'Jalón al pecho', primary:'Dorsales', secondary:[{m:'Bíceps',w:0.5}], repMin:8, repMax:12, sets:[{weight:50,reps:12},{weight:50,reps:11},{weight:50,reps:10},{weight:50,reps:10}] },
+                    { id:'polea_media', name:'Polea media sentado', primary:'Espalda Media', secondary:[{m:'Dorsales',w:0.5},{m:'Bíceps',w:0.5}], repMin:8, repMax:12, sets:[{weight:45,reps:11},{weight:45,reps:11},{weight:45,reps:10}] }
+                ]),
+                mk('d8', 1, 'B', 59, 'Al 100', 'Polea baja ya en 12-11-10', [
+                    { id:'press_militar', name:'Press militar', primary:'Hombro frontal', secondary:[{m:'Tríceps',w:0.5}], repMin:8, repMax:12, sets:[{weight:30,reps:11},{weight:30,reps:10},{weight:30,reps:9}] },
+                    { id:'triceps_alta', name:'Tríceps polea alta (agarre V / unilateral)', primary:'Tríceps', secondary:[], repMin:10, repMax:15, sets:[{weight:25,reps:15},{weight:25,reps:15},{weight:25,reps:15}] },
+                    { id:'triceps_baja', name:'Tríceps polea baja cuerda (sobre cabeza)', primary:'Tríceps', secondary:[], repMin:10, repMax:15, sets:[{weight:20,reps:12},{weight:20,reps:11},{weight:20,reps:10}] },
+                    { id:'predicador', name:'Bíceps máquina predicador', primary:'Bíceps', secondary:[], repMin:8, repMax:12, sets:[{weight:20,reps:10},{weight:20,reps:9},{weight:20,reps:8}] },
+                    { id:'martillo', name:'Curl martillo', primary:'Bíceps', secondary:[], repMin:10, repMax:14, sets:[{weight:12.5,reps:13},{weight:12.5,reps:12},{weight:12.5,reps:12}] },
+                    { id:'laterales', name:'Elevaciones laterales', primary:'Hombro Lat.', secondary:[], repMin:12, repMax:16, sets:[{weight:10,reps:15},{weight:10,reps:14},{weight:10,reps:14}] },
+                    { id:'posterior', name:'Hombro posterior en pec deck', primary:'Hombro Post.', secondary:[], repMin:12, repMax:16, sets:[{weight:30,reps:15},{weight:30,reps:14},{weight:30,reps:13}] }
+                ])
+            ];
+
+            demo.forEach(d => { if (!workouts.some(w => w.id === d.id)) workouts.push(d); });
+            saveWorkouts();
+            renderDataTab();
+            renderHome();
+            toast('Ejemplo de 4 semanas cargado');
+        }
+
+        // Generic Confirm Modal
+        function openConfirm(title, msg, onOk) {
+            document.getElementById('cfm-title').textContent = title;
+            document.getElementById('cfm-msg').textContent = msg;
+            document.getElementById('cfm-ok').onclick = () => { closeConfirm(); onOk(); };
+            document.getElementById('cfm-modal').classList.remove('hidden');
+        }
+        function closeConfirm() { document.getElementById('cfm-modal').classList.add('hidden'); }
+
+        // Init
+        window.onload = function () {
+            loadData();
+            renderHome();
+            setTimeout(hideSplash, 1100);
+        };
+    </script>
+</body>
+</html>
